@@ -5,7 +5,7 @@ import OtpScreen from "./screens/OtpScreen";
 import Dashboard from "./screens/Dashboard";
 
 const initialState = {
-  phoneNum: "",
+  phone: "",
   otp: "",
   step: "login", // login || otp || dashboard
   error: "",
@@ -14,8 +14,8 @@ const initialState = {
 
 function reducer(state, action) {
   switch (action.type) {
-    case "SET_PHONE_NUM":
-      return { ...state, phoneNum: action.payload, error: "" };
+    case "SET_PHONE":
+      return { ...state, phone: action.payload, error: "" };
 
     case "SET_OTP":
       return { ...state, otp: action.payload, error: "" };

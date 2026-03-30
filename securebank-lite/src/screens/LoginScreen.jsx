@@ -1,6 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
+import { sendOtp } from "../services/api";
 
 const LoginScreen = ({ state, dispatch }) => {
+  const [loading, setLoading] = useState(false);
+
   const handleChange = (e) => {
     const value = e.target.value;
 
@@ -20,17 +23,26 @@ const LoginScreen = ({ state, dispatch }) => {
     // //Better Approach
     // value = value.replace(/\D/g, "").slice(0, 10);
 
-
-    dispatch({ type: "SET_PHONE_NUM", payload: value });
+    dispatch({ type: "SET_PHONE", payload: value });
   };
 
-  const handleSendOtp = () => {
-    if (state.phoneNum.length !== 10) {
+  const handleSendOtp = async () => {
+    if (state.phone.length !== 10) {
       dispatch({ type: "SET_ERROR", payload: "Please enter valid 10 digit" });
       return;
     }
 
-    dispatch({ type: "NEXT_STEP" });
+    try {
+      setLoading(true);
+
+      await sendOtp(state.phone);
+
+      dispatch({ type: "NEXT_STEP" });
+    } catch (err) {
+      dispatch({ type: "SET_ERROR", payload: err.message });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -39,11 +51,11 @@ const LoginScreen = ({ state, dispatch }) => {
       <input
         type="text"
         placeholder="Enter phone number here"
-        value={state.phoneNum}
+        value={state.phone}
         onChange={handleChange}
       />
-      <button onClick={handleSendOtp} disabled={state.phoneNum.length !== 10}>
-        Send Otp
+      <button onClick={handleSendOtp} disabled={state.phone.length !== 10 || loading}>
+       {loading ? "Sending..." : "Send OTP"}
       </button>
 
       {state.error && <p style={{ color: "red" }}>{state.error}</p>}
